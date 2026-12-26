@@ -156,12 +156,12 @@ const Reads = struct {
 
 /// --drafter at startup, before any device allocation: bound on the host; refused by name where its forward is not.
 pub fn startup(a: std.mem.Allocator, io: std.Io, target: []const u8, dir: []const u8, c: *const cfg.Config, shared: weights.SharedExpert, runs: bool, p: *cfg.Problem) !Bound {
-    var r = try Reader.openLayout(a, io, target, c, shared, p);
+    var r = try @import("cuda_fitq_reader.zig").openOrLayout(true, a, io, target, c, shared, p);
     defer r.close();
     var buf: [64]u8 = undefined;
     const names = try borrowedNames(r.namespace, c.tie_embeddings, &buf);
     const embed = try borrowed(&r, c, names[0], p);
-    _ = try borrowed(&r, c, names[1], p);
+    if (r.checkpoint.fitq == null) _ = try borrowed(&r, c, names[1], p);
     var why_buf: [192]u8 = undefined;
     const target_mrope = @import("mtp_config.zig").parseTargetMrope(c.text) catch |e|
         return p.reject(try std.fmt.bufPrint(&why_buf, "DFlash2 target mrope ({s})", .{@errorName(e)}));

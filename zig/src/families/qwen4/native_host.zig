@@ -265,7 +265,9 @@ pub fn Host(comptime P: type, comptime Api: type, comptime L: type) type {
             };
             // Unpriced DFlash2 heads draft lone rounds; explicit shared heads retain the startup price guard.
             if (has_draft and o.drafts) if (h.bound) |*b| {
-                h.dflash = try Dflash.open(a, platform, e, &h.adapter, &b.graph, b.config.block - 1, 2);
+                const env_depth: u32 = if (@import("sys").environment.rawText("TF_DFLASH_DEPTH")) |v| (std.fmt.parseInt(u32, v, 10) catch 0) else 0;
+                const d_depth: u32 = if (env_depth > 0 and env_depth < b.config.block) env_depth else b.config.block - 1;
+                h.dflash = try Dflash.open(a, platform, e, &h.adapter, &b.graph, d_depth, 2);
                 const shared_two = try @import("sys").environment.read(bool, "TF_QWEN4_DFLASH_SHARED_2", false);
                 configureDflash(&h.dflash.?.drafter, facts, shared_two);
                 if (comptime @hasField(D, "coupled_verify")) h.dflash.?.drafter.coupled_verify = h.d.coupled_verify;
