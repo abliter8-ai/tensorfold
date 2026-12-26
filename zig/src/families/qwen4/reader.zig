@@ -58,6 +58,7 @@ pub const Reader = struct {
         for (ck.files.items) |file| {
             var it = file.names.iterator();
             while (it.next()) |e| {
+                if (std.mem.startsWith(u8, e.key_ptr.*, "__fitq_")) continue;
                 if ((try header.getOrPut(a, e.key_ptr.*)).found_existing) return p.reject(e.key_ptr.*);
                 header.getPtr(e.key_ptr.*).?.* = e.value_ptr.*;
             }

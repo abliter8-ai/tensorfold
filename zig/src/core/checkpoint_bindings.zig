@@ -19,6 +19,7 @@ pub fn check(scratch: std.mem.Allocator, map: std.json.ObjectMap, names: []const
     }
     for (names, files) |name, f| {
         for (f.names.keys()) |tensor| {
+            if (std.mem.startsWith(u8, tensor, "__fitq_")) continue;
             const shard = map.get(tensor) orelse return mismatch(tensor, name);
             if (!std.mem.eql(u8, shard.string, name)) return mismatch(tensor, shard.string);
         }
